@@ -2,6 +2,20 @@
 
 namespace kahrix
 {
+  
+  struct Interval
+  {
+    int start_min = 0;
+    int end_min = 0;
+    bool contains(int t) const {
+      if (t >= start_min && t < end_min) {
+        return true;
+      }
+
+      return false;
+    }
+  };
+
   struct Battery
   {
     double capacity_wh = 0.0;
