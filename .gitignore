@@ -1,0 +1,18 @@
+# Build output
+build/
+out/
+cmake-build-*/
+
+# Editors
+.vscode/
+.idea/
+.vs/
+*.swp
+.DS_Store
+
+# Node / Expo (for later)
+node_modules/
+.expo/
+
+# Secrets
+.env
