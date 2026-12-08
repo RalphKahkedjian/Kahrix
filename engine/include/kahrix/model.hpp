@@ -58,4 +58,12 @@ namespace kahrix
       return capacity_wh * min_soc;
     }
   };
+
+  // SolarArray
+  struct SolarArray
+  {
+    double peak_w = 0.0;
+    std::vector<double> hourly_factor;
+  };
+
 } // namespace kahrix
