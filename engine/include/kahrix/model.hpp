@@ -1,21 +1,47 @@
 #pragma once
 
+#include <string>
+#include <vector>
+
 namespace kahrix
 {
   
+  // Interval
   struct Interval
   {
     int start_min = 0;
     int end_min = 0;
     bool contains(int t) const {
-      if (t >= start_min && t < end_min) {
-        return true;
+      return t >= start_min && t < end_min;
+    }
+  };
+
+  // GridSource
+  struct GridSource
+  {
+    std::string name;
+    double max_w = 0.0;
+    std::vector<Interval> on;
+    bool available(int t) const {
+      for(const Interval& interval: on) {
+        if (interval.contains(t)) {
+          return true;
+        }
       }
 
       return false;
     }
   };
 
+  //Load
+  struct Load
+  {
+    std::string name;
+    double watts = 0.0;
+    Interval when;
+  };
+
+  // Battery
   struct Battery
   {
     double capacity_wh = 0.0;
