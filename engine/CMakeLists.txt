@@ -7,3 +7,9 @@ target_include_directories(kahrix_engine INTERFACE
 
 add_executable(kahrix_cli tools/kahrix_cli.cpp)
 target_link_libraries(kahrix_cli PRIVATE kahrix::engine)
+
+add_executable(kahrix_tests tests/battery_test.cpp)
+target_link_libraries(kahrix_tests PRIVATE kahrix::engine GTest::gtest_main)
+
+include(GoogleTest)
+gtest_discover_tests(kahrix_tests)
