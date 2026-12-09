@@ -19,9 +19,9 @@ Kahrix answers them. A C++ engine simulates your home's energy hour by hour, for
 | ☀️ | Solar production from a clear-sky curve or hourly weather data | ✅ Done |
 | 📈 | Full-day simulation: who powers the house, battery charge and drain | ✅ Done |
 | ⚠️ | Power-cut forecast: *"battery hits 20% at 21:40"* | ✅ Done |
-| ✅ | *"Can I run it now?"* check for any appliance | 🔨 In progress |
-| 🕐 | Earliest safe time to run an appliance | ⏳ Planned |
-| 📱 | React Native app: battery gauge, power timeline, appliances | ⏳ Planned |
+| ✅ | *"Can I run it now?"* check for any appliance | ✅ Done |
+| 🕐 | Earliest safe time to run an appliance | ✅ Done |
+| 📱 | React Native app: battery gauge, power timeline, appliances | 🔨 In progress |
 | 🤖 | AI assistant that answers using the engine's real numbers | ⏳ Planned |
 
 ## How it works
@@ -116,7 +116,7 @@ kahrix/
 - [x] Battery, time windows, grid sources, loads
 - [x] Solar production model
 - [x] Day simulation and power-cut forecast
-- [ ] *Can I run it?* and best start time
+- [x] *Can I run it?* and best start time
 - [ ] Strict warnings, sanitizers, clang-tidy
 - [ ] Jenkins pipeline in Docker
 - [ ] React Native app with the C++ engine as a native module
