@@ -37,4 +37,41 @@ TEST(Simulate, ApplianceAddsLoadOnlyWhenOn) {
   EXPECT_DOUBLE_EQ(fc.steps[4].load_w, 300); 
 }
 
+TEST(Grid, GeneratorIsCappedAtMax) {
+  kahrix::Home home;
+  home.base_load_w = 1600;
 
+  kahrix::GridSource gen;
+  gen.max_w = 1100;
+  gen.on.push_back({0, 60});
+  home.grid.push_back(gen);
+
+  kahrix::SimConfig cfg;
+  kahrix::Forecast fc = kahrix::simulate(home, cfg);
+  ASSERT_FALSE(fc.steps.empty());
+  EXPECT_DOUBLE_EQ(fc.steps[0].grid_w, 1100); 
+}
+
+TEST(Grid, FirstSourceWins) {
+  kahrix::Home home;
+  home.base_load_w = 500;
+
+  kahrix::GridSource edl;
+  edl.name = "EDL";
+  edl.max_w = 4000;
+  edl.on.push_back({0, 60});
+
+  kahrix::GridSource generator;
+  generator.name = "Generator";
+  generator.max_w = 1100;
+  generator.on.push_back({0, 60});
+
+  home.grid.push_back(edl);
+  home.grid.push_back(generator);
+
+  kahrix::SimConfig cfg;
+  kahrix::Forecast fc = kahrix::simulate(home, cfg);
+
+  ASSERT_FALSE(fc.steps.empty());
+  EXPECT_EQ(fc.steps[0].grid_name, "EDL");
+}

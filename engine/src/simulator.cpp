@@ -1,6 +1,8 @@
 #include "kahrix/simulator.hpp"
 #include "kahrix/solar.hpp"
 
+#include <algorithm>
+
 namespace kahrix
 {
 
@@ -18,6 +20,16 @@ namespace kahrix
 
       return total;
     }
+
+    const GridSource* active_grid(const Home& home, int t) {
+      for(const GridSource& g: home.grid) {
+        if (g.available(t)) {
+          return &g;
+        }
+      }
+
+      return nullptr;
+    }
   }
 
   Forecast simulate(const Home& home, const SimConfig& cfg)
@@ -28,6 +40,14 @@ namespace kahrix
       s.t_min = t;
       s.load_w = load_watts(home, t);
       s.solar_w = solar_watts(home.solar, t);
+
+      double deficit = std::max(0.0, s.load_w - s.solar_w);
+      const GridSource* g = active_grid(home, t);
+      if (g != nullptr) {
+        s.grid_name = g->name;
+        s.grid_w = std::min(deficit, g->max_w);
+      }
+      
       fc.steps.push_back(s);
     }
 
