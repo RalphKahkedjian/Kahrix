@@ -65,5 +65,21 @@ namespace kahrix
     double peak_w = 0.0;
     std::vector<double> hourly_factor;
   };
+  
+  // Home
+  struct Home
+  {
+    Battery battery;
+    SolarArray solar;
+    std::vector<GridSource> grid;
+    double base_load_w = 0.0;
+    std::vector<Load> loads;
+  };
+
+  // Step
+  struct Step
+  {
+    
+  };
 
 } // namespace kahrix
