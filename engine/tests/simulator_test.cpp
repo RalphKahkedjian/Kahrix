@@ -75,3 +75,47 @@ TEST(Grid, FirstSourceWins) {
   ASSERT_FALSE(fc.steps.empty());
   EXPECT_EQ(fc.steps[0].grid_name, "EDL");
 }
+
+TEST(Discharge, OutageWhenHitsReserve) {
+  kahrix::Home home;
+
+  home.battery.capacity_wh = 1000;
+  home.battery.charge_wh = 1000;
+  home.battery.max_discharge_w = 3000;
+
+  home.base_load_w = 400;
+
+  kahrix::SimConfig cfg;
+  cfg.horizon_min = 240;
+
+  kahrix::Forecast fc = kahrix::simulate(home, cfg);
+  EXPECT_EQ(fc.first_outage_min, 120);
+}
+
+TEST(Discharge, CoversGeneratorShortFall) {
+  kahrix::Home home;
+
+  home.battery.capacity_wh = 5000;
+  home.battery.charge_wh = 5000;
+  home.battery.max_discharge_w = 3000;
+
+  home.base_load_w = 1600;
+
+  kahrix::GridSource gen;
+  gen.name = "Generator";
+  gen.max_w = 1100;
+  gen.on.push_back({0, 60});
+
+  home.grid.push_back(gen);
+
+  kahrix::SimConfig cfg;
+  cfg.horizon_min = 60;
+  
+  kahrix::Forecast fc = kahrix::simulate(home, cfg);
+
+  ASSERT_FALSE(fc.steps.empty());
+
+  EXPECT_DOUBLE_EQ(fc.steps[0].grid_w, 1100.0);
+  EXPECT_DOUBLE_EQ(fc.steps[0].battery_w, 500.0);
+  EXPECT_EQ(fc.first_outage_min, -1);
+}
