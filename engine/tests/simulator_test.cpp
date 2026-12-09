@@ -167,3 +167,27 @@ TEST(CanRun, HeaterOnSmallBatteryIsUnsafe) {
   EXPECT_LT(rc.problem_at_min, 60);
   EXPECT_GE(rc.problem_at_min, 0);
 }
+
+TEST(BestStart, WaitsForEdl) {
+  kahrix::Home home;
+
+  home.battery.capacity_wh = 2000;
+  home.battery.charge_wh = 1000;
+  home.battery.max_discharge_w = 3000;
+
+  home.base_load_w = 200;
+
+  kahrix::GridSource edl;
+  edl.name = "EDL";
+  edl.max_w = 4000;
+  edl.on.push_back({120, 240});
+
+  home.grid.push_back(edl);
+
+  kahrix::SimConfig cfg;
+  cfg.horizon_min = 360;
+
+  int start = kahrix::best_start(home, 2500, 60, cfg);
+
+  EXPECT_EQ(start, 120);
+}

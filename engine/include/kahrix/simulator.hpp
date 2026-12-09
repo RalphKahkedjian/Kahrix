@@ -15,4 +15,6 @@ namespace kahrix
 
   RunCheck can_run(const Home& home, const Load& appliance, const SimConfig& cfg);
 
+  int best_start(const Home& home, double watts, int duration_min, const SimConfig& cfg);
+
 } // namespace kahrix

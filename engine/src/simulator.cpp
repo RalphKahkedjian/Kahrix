@@ -119,4 +119,17 @@ namespace kahrix
     return rc;
   }
 
+  int best_start(const Home& home, double watts, int duration_min, const SimConfig& cfg) {
+    
+    int last = cfg.start_min + cfg.horizon_min - duration_min;
+    for(int t = cfg.start_min; t <= last; t += cfg.step_min) {
+      Load trial{"appliance", watts, {t, t + duration_min}};
+      if (can_run(home, trial, cfg).safe) {
+        return t;
+      }
+    }
+
+    return -1;
+  }
+
 } // namespace kahrix
