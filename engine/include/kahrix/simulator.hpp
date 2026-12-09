@@ -13,4 +13,6 @@ namespace kahrix
 
   Forecast simulate(const Home& home, const SimConfig& cfg);
 
+  RunCheck can_run(const Home& home, const Load& appliance, const SimConfig& cfg);
+
 } // namespace kahrix

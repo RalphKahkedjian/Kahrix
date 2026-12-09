@@ -96,4 +96,27 @@ namespace kahrix
     return fc;
   }
 
+  RunCheck can_run(const Home& home, const Load& appliance, const SimConfig& cfg) {
+
+    Forecast before = simulate(home, cfg);
+    Home with = home;
+
+    with.loads.push_back(appliance);
+    Forecast after = simulate(with, cfg);
+
+    RunCheck rc;
+    for (std::size_t i = 0; i < after.steps.size(); ++i) {
+      if (after.steps[i].unmet_w > before.steps[i].unmet_w + kEpsilonW) {
+        rc.safe = false;
+        rc.problem_at_min = after.steps[i].t_min;
+        rc.reason = "Not enough power for " + appliance.name;
+        return rc;
+      }
+    }
+
+    rc.safe = true;
+    rc.reason = "Safe to run " + appliance.name;
+    return rc;
+  }
+
 } // namespace kahrix

@@ -147,3 +147,23 @@ TEST(Charge, GridChargesBattery) {
   EXPECT_DOUBLE_EQ(fc.steps[0].grid_w, 2300.0);
   EXPECT_DOUBLE_EQ(fc.steps.back().soc, 0.9);
 }
+
+TEST(CanRun, HeaterOnSmallBatteryIsUnsafe) {
+  kahrix::Home home;
+
+  home.battery.capacity_wh = 2000;
+  home.battery.charge_wh = 1200;
+  home.battery.max_discharge_w = 3000;
+
+  home.base_load_w = 200;
+
+  kahrix::SimConfig cfg;
+  cfg.horizon_min = 180;
+
+  kahrix::Load heater{"heater", 2000, {0, 60}};
+  kahrix::RunCheck rc = kahrix::can_run(home, heater, cfg);
+
+  EXPECT_FALSE(rc.safe);
+  EXPECT_LT(rc.problem_at_min, 60);
+  EXPECT_GE(rc.problem_at_min, 0);
+}

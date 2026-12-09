@@ -97,4 +97,11 @@ namespace kahrix
     int first_outage_min = -1;
   };
 
+  struct RunCheck
+  {
+    bool safe = false;
+    std::string reason;
+    int problem_at_min = -1;
+  };
+
 } // namespace kahrix
