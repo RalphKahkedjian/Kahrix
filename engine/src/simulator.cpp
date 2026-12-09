@@ -50,9 +50,14 @@ namespace kahrix
 
       double deficit = std::max(0.0, s.load_w - s.solar_w);
       const GridSource* g = active_grid(home, t);
+      
+      double surplus = std::max(0.0, s.solar_w - s.load_w);
+      double grid_spare = 0.0;
+
       if (g != nullptr) {
         s.grid_name = g->name;
         s.grid_w = std::min(deficit, g->max_w);
+        grid_spare = g->max_w - s.grid_w;
       }
 
       deficit -= s.grid_w;
@@ -63,6 +68,17 @@ namespace kahrix
         bat.charge_wh -= taken * dt_h;
         s.battery_w = taken;
         deficit -= taken;
+      }
+
+      if (s.battery_w <= 0) {
+        double room_left_wh = std::max(0.0, bat.capacity_wh - bat.charge_wh);
+        double max_charging_power = std::min(bat.max_charge_w, room_left_wh / dt_h);
+        double from_solar = std::min(max_charging_power, surplus);
+        double from_grid = std::min(grid_spare, max_charging_power - from_solar);
+        double total = from_solar + from_grid;
+        bat.charge_wh += total * dt_h;
+        s.grid_w += from_grid;
+        s.battery_w = -total;
       }
 
       s.unmet_w = deficit > kEpsilonW ? deficit : 0.0;
