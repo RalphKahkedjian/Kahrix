@@ -17,9 +17,9 @@ Kahrix answers them. A C++ engine simulates your home's energy hour by hour, for
 | 🔋 | Battery model with reserve (state of charge, usable energy) | ✅ Done |
 | ⏱️ | Time windows for EDL and generator schedules | ✅ Done |
 | ☀️ | Solar production from a clear-sky curve or hourly weather data | ✅ Done |
-| 📈 | Full-day simulation: who powers the house, battery charge and drain | 🔨 In progress |
-| ⚠️ | Power-cut forecast: *"battery hits 20% at 21:40"* | ⏳ Planned |
-| ✅ | *"Can I run it now?"* check for any appliance | ⏳ Planned |
+| 📈 | Full-day simulation: who powers the house, battery charge and drain | ✅ Done |
+| ⚠️ | Power-cut forecast: *"battery hits 20% at 21:40"* | ✅ Done |
+| ✅ | *"Can I run it now?"* check for any appliance | 🔨 In progress |
 | 🕐 | Earliest safe time to run an appliance | ⏳ Planned |
 | 📱 | React Native app: battery gauge, power timeline, appliances | ⏳ Planned |
 | 🤖 | AI assistant that answers using the engine's real numbers | ⏳ Planned |
@@ -115,7 +115,7 @@ kahrix/
 - [x] CMake project, GoogleTest setup
 - [x] Battery, time windows, grid sources, loads
 - [x] Solar production model
-- [ ] Day simulation and power-cut forecast
+- [x] Day simulation and power-cut forecast
 - [ ] *Can I run it?* and best start time
 - [ ] Strict warnings, sanitizers, clang-tidy
 - [ ] Jenkins pipeline in Docker
