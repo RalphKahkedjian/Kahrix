@@ -79,7 +79,22 @@ namespace kahrix
   // Step
   struct Step
   {
-    
+    int t_min = 0;
+    double load_w = 0.0;
+    double solar_w = 0.0;
+    double grid_w = 0.0;
+    std::string grid_name;
+    double battery_w = 0.0;
+    double soc = 0.0;
+    double unmet_w = 0.0;
+  };
+
+  struct Forecast
+  {
+    std::vector<Step> steps;
+    double min_soc = 1.0;
+    double unmet_wh = 0.0;
+    int first_outage_min = -1;
   };
 
 } // namespace kahrix
