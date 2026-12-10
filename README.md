@@ -13,7 +13,7 @@ Kahrix answers them. A C++ engine simulates your home's energy hour by hour, for
 ## Features
 
 | | Feature | Status |
-|---|---|---|
+| --- | --- | --- |
 | 🔋 | Battery model with reserve (state of charge, usable energy) | ✅ Done |
 | ⏱️ | Time windows for EDL and generator schedules | ✅ Done |
 | ☀️ | Solar production from a clear-sky curve or hourly weather data | ✅ Done |
@@ -40,7 +40,7 @@ flowchart LR
 ## Tech stack
 
 | Layer | Technologies |
-|---|---|
+| --- | --- |
 | Engine | C++17 · CMake · GoogleTest |
 | Mobile app | React Native · Expo · TypeScript |
 | AI agent | TypeScript · LLM tool calling |
