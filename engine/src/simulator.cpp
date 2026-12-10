@@ -78,7 +78,7 @@ namespace kahrix
         double total = from_solar + from_grid;
         bat.charge_wh += total * dt_h;
         s.grid_w += from_grid;
-        s.battery_w = -total;
+        s.battery_w = total > 0 ? -total : 0.0;
       }
 
       s.unmet_w = deficit > kEpsilonW ? deficit : 0.0;
