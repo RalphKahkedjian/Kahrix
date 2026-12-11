@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Step } from '@/api/types';
+import { usePowerFormat } from '@/lib/powerUnit';
 import { sourceLabel, sourceOf } from '@/lib/sources';
 import { formatTime } from '@/lib/time';
 import { mono, rad, space, srcColor, ui } from '@/tokens';
@@ -17,6 +18,7 @@ type Percent = `${number}%`;
 const pct = (fraction: number): Percent => `${Math.round(fraction * 1000) / 10}%`;
 
 export function BatteryTimeline({ steps, reserveSoc }: { steps: Step[]; reserveSoc: number }) {
+  const power = usePowerFormat();
   const [selected, setSelected] = useState<number | null>(null);
   const active = selected ?? 0;
   const sel = steps[active];
@@ -37,6 +39,7 @@ export function BatteryTimeline({ steps, reserveSoc }: { steps: Step[]; reserveS
             <View style={[styles.legendDot, { backgroundColor: srcColor(selSource) }]} />
             <Text style={styles.readoutSource}>{sourceLabel(selSource)}</Text>
           </View>
+          <Text style={styles.readoutLoad}>{power(sel.load_w)} load</Text>
         </View>
       ) : null}
 
@@ -128,6 +131,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   readoutSource: { fontSize: 13, fontWeight: '600', color: ui.text },
+  readoutLoad: { fontFamily: mono, fontSize: 13, color: ui.textMuted, marginLeft: 'auto' },
   plotRow: { flexDirection: 'row', height: CHART_HEIGHT },
   yAxis: { width: Y_AXIS_WIDTH },
   plot: { flex: 1, position: 'relative' },

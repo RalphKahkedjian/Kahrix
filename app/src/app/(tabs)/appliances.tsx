@@ -10,8 +10,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { bestStart, canRun } from '@/api/client';
 import { NO_TIME, type RunCheck } from '@/api/types';
 import { ErrorCard } from '@/components/ErrorCard';
+import { UnitToggle } from '@/components/UnitToggle';
 import { appliances, type Appliance } from '@/data/appliances';
 import { demoHome, forecastConfig } from '@/data/demoHome';
+import { usePowerFormat } from '@/lib/powerUnit';
 import { currentStepMin, formatDuration, formatTime } from '@/lib/time';
 import { mono, rad, space, ui } from '@/tokens';
 
@@ -23,6 +25,7 @@ type Result =
 
 export default function AppliancesScreen() {
   const insets = useSafeAreaInsets();
+  const power = usePowerFormat();
   const [selected, setSelected] = useState<Appliance | null>(null);
   const [result, setResult] = useState<Result>({ status: 'idle' });
   const requestId = useRef(0);
@@ -57,9 +60,12 @@ export default function AppliancesScreen() {
       contentContainerStyle={[styles.content, { paddingTop: insets.top + space.lg }]}
     >
       <View style={styles.header}>
-        <Text style={styles.brand}>KAHRIX</Text>
+        <View style={styles.headerTop}>
+          <Text style={styles.brand}>KAHRIX</Text>
+          <UnitToggle />
+        </View>
         <Text style={styles.title}>Can I run it?</Text>
-        <Text style={styles.intro}>Pick an appliance to check it against today's forecast.</Text>
+        <Text style={styles.intro}>{"Pick an appliance to check it against today's forecast."}</Text>
       </View>
 
       <View style={styles.grid} accessibilityRole="radiogroup">
@@ -82,7 +88,7 @@ export default function AppliancesScreen() {
                 {a.name}
               </Text>
               <Text style={styles.itemMeta}>
-                {a.watts} W · {formatDuration(a.durationMin)}
+                {power(a.watts)} · {formatDuration(a.durationMin)}
               </Text>
             </Pressable>
           );
@@ -95,6 +101,7 @@ export default function AppliancesScreen() {
 }
 
 function ResultView({ appliance, result, onRetry }: { appliance: Appliance; result: Result; onRetry: () => void }) {
+  const power = usePowerFormat();
   if (result.status === 'idle') return null;
   if (result.status === 'loading') return <ActivityIndicator color={ui.accent} style={styles.loading} />;
   if (result.status === 'error') {
@@ -102,7 +109,7 @@ function ResultView({ appliance, result, onRetry }: { appliance: Appliance; resu
   }
 
   const { check, earliest, startMin } = result;
-  const usage = `${appliance.name} · ${appliance.watts} W for ${formatDuration(appliance.durationMin)}`;
+  const usage = `${appliance.name} · ${power(appliance.watts)} for ${formatDuration(appliance.durationMin)}`;
 
   if (check.safe) {
     return (
@@ -156,6 +163,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   header: { marginBottom: space.sm },
+  headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   brand: { fontFamily: mono, fontSize: 12, letterSpacing: 3, color: ui.accent },
   title: { fontSize: 34, fontWeight: '800', color: ui.text, marginTop: 2, letterSpacing: -0.5 },
   intro: { fontSize: 14, color: ui.textMuted, marginTop: space.sm },

@@ -3,6 +3,7 @@
 
 import type { GridSource, Home, Interval, SimConfig } from '@/api/types';
 import { MINUTES_PER_DAY, STEP_MIN } from '@/lib/time';
+import { ampsToWatts } from '@/lib/units';
 
 /** How far ahead the app forecasts. */
 export const HORIZON_MIN = MINUTES_PER_DAY;
@@ -35,8 +36,8 @@ function everyDay(daily: Interval[], days = 2): Interval[] {
 const grid: GridSource[] = [
   // Order matters: the engine uses the first source that is on.
   { name: 'EDL', max_w: 4000, on: everyDay(EDL_DAILY) },
-  // 5 A subscription at 220 V is about 1100 W.
-  { name: 'Generator', max_w: 1100, on: everyDay(GENERATOR_DAILY) },
+  // A 5 A generator subscription; the engine works in watts (5 A × 220 V = 1100 W).
+  { name: 'Generator', max_w: ampsToWatts(5), on: everyDay(GENERATOR_DAILY) },
 ];
 
 export const demoHome: Home = {

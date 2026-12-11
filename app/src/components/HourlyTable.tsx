@@ -4,11 +4,13 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Step } from '@/api/types';
+import { usePowerFormat } from '@/lib/powerUnit';
 import { sourceLabel, sourceOf } from '@/lib/sources';
 import { formatTime } from '@/lib/time';
 import { mono, rad, space, srcColor, ui } from '@/tokens';
 
 export function HourlyTable({ steps }: { steps: Step[] }) {
+  const power = usePowerFormat();
   const rows = steps.filter((s) => s.t_min % 60 === 0 || s.unmet_w > 0);
 
   return (
@@ -26,7 +28,7 @@ export function HourlyTable({ steps }: { steps: Step[] }) {
           <View key={s.t_min} style={[styles.row, i % 2 === 1 && styles.zebra, isCut && styles.cutRow]}>
             <Text style={[styles.time, styles.cell]}>{formatTime(s.t_min, false)}</Text>
             <Text style={[styles.num, styles.cell]}>{Math.round(s.soc * 100)}%</Text>
-            <Text style={[styles.num, styles.cell]}>{Math.round(s.load_w)} W</Text>
+            <Text style={[styles.num, styles.cell]}>{power(s.load_w)}</Text>
             <View style={[styles.source, styles.sourceCell]}>
               <View style={[styles.dot, { backgroundColor: srcColor(source) }]} />
               <Text style={[styles.sourceText, isCut && styles.cutText]}>{sourceLabel(source)}</Text>

@@ -10,7 +10,9 @@ import { NO_TIME, type Forecast } from '@/api/types';
 import { BatteryTimeline } from '@/components/BatteryTimeline';
 import { Card, StatTile } from '@/components/Card';
 import { ErrorCard } from '@/components/ErrorCard';
+import { GridSupply } from '@/components/GridSupply';
 import { HourlyTable } from '@/components/HourlyTable';
+import { UnitToggle } from '@/components/UnitToggle';
 import { demoHome, forecastConfig } from '@/data/demoHome';
 import { cutEndMin, sourceLabel, sourceOf } from '@/lib/sources';
 import { currentStepMin, formatDuration, formatTime, STEP_MIN } from '@/lib/time';
@@ -62,8 +64,11 @@ export default function TodayScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={ui.accent} />}
     >
       <View style={styles.header}>
-        <Text style={styles.brand}>KAHRIX</Text>
-        <Text style={styles.title}>Today</Text>
+        <View>
+          <Text style={styles.brand}>KAHRIX</Text>
+          <Text style={styles.title}>Today</Text>
+        </View>
+        <UnitToggle />
       </View>
 
       {state.status === 'loading' && <ActivityIndicator color={ui.accent} style={styles.loading} />}
@@ -163,6 +168,10 @@ function Today({
         />
       </View>
 
+      <Card title="Power now">
+        <GridSupply grid={demoHome.grid} steps={steps} />
+      </Card>
+
       <Card title="Battery and power source">
         <BatteryTimeline steps={steps} reserveSoc={battery.min_soc} />
       </Card>
@@ -185,7 +194,7 @@ function Today({
 const styles = StyleSheet.create({
   screen: { backgroundColor: ui.bg },
   content: { padding: space.lg, paddingBottom: space.xxl * 2, maxWidth: 720, width: '100%', alignSelf: 'center' },
-  header: { marginBottom: space.xl },
+  header: { marginBottom: space.xl, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   brand: { fontFamily: mono, fontSize: 12, letterSpacing: 3, color: ui.accent },
   title: { fontSize: 34, fontWeight: '800', color: ui.text, marginTop: 2, letterSpacing: -0.5 },
   stack: { gap: space.md },
