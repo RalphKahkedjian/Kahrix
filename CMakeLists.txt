@@ -7,6 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(KAHRIX_WARNINGS_AS_ERRORS "Treat warnings as errors" ON)
+option(KAHRIX_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
 add_library(kahrix_warnings INTERFACE)
 
@@ -14,6 +15,11 @@ target_compile_options(kahrix_warnings INTERFACE -Wall -Wextra -Wpedantic -Wshad
 
 if(KAHRIX_WARNINGS_AS_ERRORS)
   target_compile_options(kahrix_warnings INTERFACE -Werror)
+endif()
+
+if(KAHRIX_SANITIZE)
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined)
 endif()
 
 find_package(GTest REQUIRED)
