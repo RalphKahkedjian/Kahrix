@@ -47,6 +47,16 @@ Best start time: 06:00
 
 The battery runs the house overnight and hits its 20% reserve at 05:30, so the lights go out until EDL arrives at 06:00. EDL then charges the battery at full speed, solar keeps it full through the day, and the generator covers the evening. Running the water heater at 20:00 is safe, because the full battery covers what the generator can't.
 
+## The app
+
+<p align="center">
+  <img src="docs/screenshots/app-today.png" alt="Today screen: battery at 60%, no power cuts expected, running on the generator" width="260">
+  <img src="docs/screenshots/app-appliances-safe.png" alt="Appliances screen: the washing machine is safe to run now" width="260">
+  <img src="docs/screenshots/app-appliances-unsafe.png" alt="Appliances screen: the water heater is not safe now, earliest safe start 05:30 tomorrow" width="260">
+</p>
+
+The **Today** screen shows the battery level and the lowest it will reach, whether a power cut is coming, which source powers the house and until when, and the current load. A **W / A** switch shows power in watts or in amps, since generator subscriptions in Lebanon are sold in amps. The **Appliances** screen answers *"can I run it now?"*: the washing machine is safe, but the water heater would cause a power cut at 03:45, so the app gives the earliest safe start instead (05:30, when EDL comes on).
+
 ## Features
 
 | | Feature | Status |
