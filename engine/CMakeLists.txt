@@ -30,3 +30,37 @@ target_link_libraries(kahrix_tests PRIVATE
 
 include(GoogleTest)
 gtest_discover_tests(kahrix_tests)
+
+# HTTP/JSON API server
+# Both libraries are single headers, downloaded once at configure time and
+# checked against a pinned SHA-256. They are added as SYSTEM includes so the
+# strict warning flags apply to our code only, not to third-party headers.
+if(KAHRIX_BUILD_SERVER)
+  set(KAHRIX_THIRD_PARTY_DIR ${CMAKE_BINARY_DIR}/_deps/include)
+
+  file(DOWNLOAD
+    https://raw.githubusercontent.com/yhirose/cpp-httplib/v0.70.0/httplib.h
+    ${KAHRIX_THIRD_PARTY_DIR}/httplib.h
+    EXPECTED_HASH SHA256=afeedaf2711c84793bfd09c9a20abf1b67747163f9b0be72f860e93de8ddba55
+    TLS_VERIFY ON
+  )
+
+  file(DOWNLOAD
+    https://github.com/nlohmann/json/releases/download/v3.12.0/json.hpp
+    ${KAHRIX_THIRD_PARTY_DIR}/nlohmann/json.hpp
+    EXPECTED_HASH SHA256=aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63
+    TLS_VERIFY ON
+  )
+
+  add_library(kahrix_third_party INTERFACE)
+  target_include_directories(kahrix_third_party SYSTEM INTERFACE ${KAHRIX_THIRD_PARTY_DIR})
+
+  find_package(Threads REQUIRED)
+  target_link_libraries(kahrix_third_party INTERFACE Threads::Threads)
+  if(WIN32)
+    target_link_libraries(kahrix_third_party INTERFACE ws2_32)
+  endif()
+
+  add_executable(kahrix_server tools/kahrix_server.cpp)
+  target_link_libraries(kahrix_server PRIVATE kahrix::engine kahrix_third_party kahrix_warnings)
+endif()

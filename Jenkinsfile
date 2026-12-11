@@ -22,7 +22,7 @@ pipeline {
 
         stage('Static analysis') {
             steps {
-                sh "clang-tidy -p build --warnings-as-errors='*' engine/src/solar.cpp engine/src/simulator.cpp engine/tools/kahrix_cli.cpp"
+                sh "clang-tidy -p build --warnings-as-errors='*' engine/src/solar.cpp engine/src/simulator.cpp engine/tools/kahrix_cli.cpp engine/tools/kahrix_server.cpp"
             }
         }
 
@@ -36,7 +36,7 @@ pipeline {
 
         stage('Package') {
             steps {
-                archiveArtifacts artifacts: 'build/engine/kahrix_cli, build/engine/libkahrix_engine.a, engine/include/kahrix/*.hpp',
+                archiveArtifacts artifacts: 'build/engine/kahrix_cli, build/engine/kahrix_server, build/engine/libkahrix_engine.a, engine/include/kahrix/*.hpp',
                                  fingerprint: true
             }
         }

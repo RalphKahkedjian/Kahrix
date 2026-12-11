@@ -8,6 +8,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(KAHRIX_WARNINGS_AS_ERRORS "Treat warnings as errors" ON)
 option(KAHRIX_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(KAHRIX_BUILD_SERVER "Build the HTTP/JSON API server (downloads cpp-httplib and nlohmann/json)" ON)
 
 add_library(kahrix_warnings INTERFACE)
 
