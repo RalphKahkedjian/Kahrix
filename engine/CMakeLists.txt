@@ -20,6 +20,7 @@ add_executable(kahrix_tests
   tests/grid_test.cpp 
   tests/solar_test.cpp 
   tests/simulator_test.cpp
+  tests/units_test.cpp
 )
 
 target_link_libraries(kahrix_tests PRIVATE
