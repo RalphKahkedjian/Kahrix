@@ -204,4 +204,3 @@ kahrix/
 - [x] Jenkins pipeline in Docker, with tested build artifacts
 - [ ] React Native app with the C++ engine as a native module
 - [ ] AI assistant with tool calling
-- [ ] Release on Google Play
