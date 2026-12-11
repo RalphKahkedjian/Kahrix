@@ -14,6 +14,7 @@ Kahrix answers them. A C++ engine simulates your home's energy step by step, for
 
 A typical Beirut flat: a 5 kWh battery at 60%, 2.4 kW of solar, EDL from 06:00 to 09:00 and a 5A generator subscription from 17:00 to 23:00.
 
+```text
 $ ./build/engine/kahrix_cli
 Time   Load    Solar   Grid    Battery   Soc   Source
 00:00   350       0       0      +350   58% -
@@ -42,6 +43,7 @@ First power cut: 05:30
 Can water heater of 2000W from 20:00-21:00 run?
 YES (Safe to run Water Heater)
 Best start time: 06:00
+```
 
 The battery runs the house overnight and hits its 20% reserve at 05:30, so the lights go out until EDL arrives at 06:00. EDL then charges the battery at full speed, solar keeps it full through the day, and the generator covers the evening. Running the water heater at 20:00 is safe, because the full battery covers what the generator can't.
 
@@ -162,6 +164,7 @@ clang-tidy -p build engine/src/solar.cpp engine/src/simulator.cpp engine/tools/k
 
 ## Project structure
 
+```text
 kahrix/
 ├── CMakeLists.txt              # root build: C++ standard, options, warnings, dependencies
 ├── Jenkinsfile                 # CI pipeline
@@ -178,6 +181,7 @@ kahrix/
     ├── tests/                  # GoogleTest unit tests
     └── tools/
         └── kahrix_cli.cpp      # command-line demo
+```
 
 ## Design notes
 
