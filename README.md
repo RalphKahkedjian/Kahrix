@@ -198,17 +198,28 @@ kahrix/
 ├── CMakeLists.txt              # root build: C++ standard, options, warnings, dependencies
 ├── Jenkinsfile                 # CI pipeline
 ├── .clang-tidy                 # static analysis rules
+├── docs/screenshots/           # app screenshots used in this README
 ├── app/                        # React Native app (Expo + TypeScript)
+│   ├── app.json                # app name, icons, dark splash screen
+│   └── src/
+│       ├── app/                # screens: Today, Appliances, tab layout
+│       ├── api/                # client and types for the engine's HTTP API
+│       ├── components/         # timeline chart, grid supply, hourly table, cards, W/A toggle
+│       ├── data/               # demo home and appliance list
+│       ├── lib/                # time, power sources, watts/amps conversion
+│       ├── theme.ts            # colors and spacing
+│       └── tokens.ts           # dark design tokens
 └── engine/                     # the C++ energy engine
-    ├── CMakeLists.txt          # engine library, CLI and tests
+    ├── CMakeLists.txt          # engine library, CLI, server and tests
     ├── include/kahrix/         # public headers
     │   ├── model.hpp           # Battery, Interval, GridSource, Load, SolarArray, Home, Forecast
     │   ├── solar.hpp           # solar production
-    │   └── simulator.hpp       # simulate, can_run, best_start
+    │   ├── simulator.hpp       # simulate, can_run, best_start
+    │   └── units.hpp           # watts / amps / amp-hours conversions (220 V)
     ├── src/                    # implementation
     │   ├── solar.cpp
     │   └── simulator.cpp
-    ├── tests/                  # GoogleTest unit tests
+    ├── tests/                  # GoogleTest unit tests (30)
     └── tools/
         ├── kahrix_cli.cpp      # command-line demo
         └── kahrix_server.cpp   # HTTP API for the app and the agent
