@@ -6,7 +6,7 @@ TEST(Battery, SocIsFractionOfCapacity) {
     battery.capacity_wh = 5000;
     battery.charge_wh = 3000;
     
-    EXPECT_DOUBLE_EQ(battery.soc(), 0.7);
+    EXPECT_DOUBLE_EQ(battery.soc(), 0.6);
 }
 
 TEST(Battery, FullBatteryIsOne) {
