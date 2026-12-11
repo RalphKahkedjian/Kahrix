@@ -1,5 +1,0 @@
-if(EXISTS "C:/Users/k/kahrix/buikd/engine/kahrix_tests_e3b0c442_tests.cmake")
-  include("C:/Users/k/kahrix/buikd/engine/kahrix_tests_e3b0c442_tests.cmake")
-else()
-  add_test(kahrix_tests_NOT_BUILT kahrix_tests_NOT_BUILT)
-endif()

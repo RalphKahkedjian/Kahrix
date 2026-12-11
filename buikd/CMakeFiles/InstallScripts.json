@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"C:/Users/k/kahrix/buikd/cmake_install.cmake",
-		"C:/Users/k/kahrix/buikd/engine/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

@@ -1,9 +1,0 @@
-C:/Users/k/kahrix/buikd/CMakeFiles/test.dir
-C:/Users/k/kahrix/buikd/CMakeFiles/edit_cache.dir
-C:/Users/k/kahrix/buikd/CMakeFiles/rebuild_cache.dir
-C:/Users/k/kahrix/buikd/engine/CMakeFiles/kahrix_engine.dir
-C:/Users/k/kahrix/buikd/engine/CMakeFiles/kahrix_cli.dir
-C:/Users/k/kahrix/buikd/engine/CMakeFiles/kahrix_tests.dir
-C:/Users/k/kahrix/buikd/engine/CMakeFiles/test.dir
-C:/Users/k/kahrix/buikd/engine/CMakeFiles/edit_cache.dir
-C:/Users/k/kahrix/buikd/engine/CMakeFiles/rebuild_cache.dir
