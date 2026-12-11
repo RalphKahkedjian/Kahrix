@@ -4,11 +4,48 @@
 
 In Lebanon, a home's electricity comes from a patchwork of sources: a few hours of EDL, a generator subscription with a hard amp limit, and, for many homes, solar panels and a battery. Every evening comes with the same questions: *Will the battery last the night? Can I run the water heater now? When should I do the laundry?*
 
-Kahrix answers them. A C++ engine simulates your home's energy hour by hour, forecasts when the battery will run out, and tells you when it's safe to run each appliance. A mobile app shows it at a glance, and an AI assistant lets you just ask.
+Kahrix answers them. A C++ engine simulates your home's energy step by step, forecasts when the battery will run out, and tells you when it's safe to run each appliance. A mobile app will show it at a glance, and an AI assistant will let you just ask.
 
-> 🚧 **Status:** in active development. The C++ engine is being built first; the app and AI assistant come next. See the [roadmap](#roadmap).
+> **Status:** the C++ engine and its CI pipeline are complete. The mobile app and AI assistant are next. See the [roadmap](#roadmap).
 
 ---
+
+## Demo
+
+A typical Beirut flat: a 5 kWh battery at 60%, 2.4 kW of solar, EDL from 06:00 to 09:00 and a 5A generator subscription from 17:00 to 23:00.
+
+```
+$ ./build/engine/kahrix_cli
+Time   Load    Solar   Grid    Battery   Soc   Source
+00:00   350       0       0      +350   58% -
+01:00   350       0       0      +350   51% -
+02:00   350       0       0      +350   44% -
+03:00   350       0       0      +350   37% -
+04:00   350       0       0      +350   30% -
+05:00   350       0       0      +350   23% -
+05:30   350       0       0      +300   20% -   << CUT
+05:45   350       0       0        +0   20% -   << CUT
+06:00   350       0    2350     -2000   30% EDL
+07:00   350     621    1729     -2000   70% EDL
+08:00   350    1200       0        +0  100% EDL
+  ...
+12:00   350    2400       0        +0  100% -
+  ...
+17:00   350     621       0        +0  100% Generator
+18:00   350       0     350        +0  100% Generator
+  ...
+23:00   350       0       0      +350   98% -
+
+Summary
+Lowest battery: 20%
+First power cut: 05:30
+
+Can water heater of 2000W from 20:00-21:00 run?
+YES (Safe to run Water Heater)
+Best start time: 06:00
+```
+
+The battery runs the house overnight and hits its 20% reserve at 05:30, so the lights go out until EDL arrives at 06:00. EDL then charges the battery at full speed, solar keeps it full through the day, and the generator covers the evening. Running the water heater at 20:00 is safe, because the full battery covers what the generator can't.
 
 ## Features
 
@@ -18,10 +55,10 @@ Kahrix answers them. A C++ engine simulates your home's energy hour by hour, for
 | ⏱️ | Time windows for EDL and generator schedules | ✅ Done |
 | ☀️ | Solar production from a clear-sky curve or hourly weather data | ✅ Done |
 | 📈 | Full-day simulation: who powers the house, battery charge and drain | ✅ Done |
-| ⚠️ | Power-cut forecast: *"battery hits 20% at 21:40"* | ✅ Done |
-| ✅ | *"Can I run it now?"* check for any appliance | ✅ Done |
+| ⚠️ | Power-cut forecast: *"first power cut at 05:30"* | ✅ Done |
+| ✅ | *"Can I run it?"* check for any appliance | ✅ Done |
 | 🕐 | Earliest safe time to run an appliance | ✅ Done |
-| 📱 | React Native app: battery gauge, power timeline, appliances | 🔨 In progress |
+| 📱 | React Native app: battery gauge, power timeline, appliances | ⏳ Planned |
 | 🤖 | AI assistant that answers using the engine's real numbers | ⏳ Planned |
 
 ## How it works
@@ -37,14 +74,32 @@ flowchart LR
 - **The engine runs on the phone.** Power cuts often take the internet down with them, which is exactly when you need the app. Forecasts work offline.
 - **The AI never does the maths.** The agent calls the C++ engine for every number and only explains the results, so answers are exact, not guessed.
 
+Each simulation step works out the house's load and solar production, takes what it can from the first grid source that's on (EDL before the generator, up to its limit), covers the rest from the battery down to its reserve, and charges the battery from any surplus. Whatever nobody can supply is a power cut.
+
+## Quality and CI
+
+Every push to `main` runs a Jenkins pipeline (in Docker, on Linux):
+
+| Stage | What it checks |
+| --- | --- |
+| **Configure** | CMake with Ninja, Release build |
+| **Build** | GCC with `-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Werror`: any warning fails the build |
+| **Test** | all 28 GoogleTest unit tests, with results published in Jenkins |
+| **Static analysis** | clang-tidy (`bugprone`, `performance`, `readability`, `modernize`), with any finding failing the build |
+| **Sanitizers** | a separate Debug build with AddressSanitizer and UndefinedBehaviorSanitizer, running every test again |
+| **Package** | archives the tested CLI, engine library and headers as build artifacts |
+
+The `Package` stage only runs when every check above has passed, so every archived build is release-ready.
+
 ## Tech stack
 
 | Layer | Technologies |
 | --- | --- |
-| Engine | C++17 · CMake · GoogleTest |
+| Engine | C++17 · CMake · Ninja · GoogleTest |
+| Quality | clang-tidy · AddressSanitizer · UndefinedBehaviorSanitizer |
+| CI | Jenkins · Docker |
 | Mobile app | React Native · Expo · TypeScript |
 | AI agent | TypeScript · LLM tool calling |
-| CI/CD | Jenkins · Docker |
 
 ## Getting started
 
@@ -54,25 +109,27 @@ flowchart LR
 - CMake 3.24+
 - Ninja
 - GoogleTest
+- clang-tidy (optional, for static analysis)
 
 On **Windows (MSYS2 UCRT64)**:
 
 ```bash
 pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake \
-          mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-gtest
+          mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-gtest \
+          mingw-w64-ucrt-x86_64-clang-tools-extra
 ```
 
 On **Ubuntu / Debian**:
 
 ```bash
-sudo apt install build-essential cmake ninja-build libgtest-dev
+sudo apt install build-essential cmake ninja-build libgtest-dev clang-tidy
 ```
 
 ### Build and test
 
 ```bash
-git clone https://github.com/<your-username>/kahrix.git
-cd kahrix
+git clone https://github.com/RalphKahkedjian/Kahrix.git
+cd Kahrix
 
 cmake -S . -B build -G Ninja
 cmake --build build
@@ -86,18 +143,41 @@ ctest --test-dir build --output-on-failure
 ./build/engine/kahrix_cli.exe    # Windows (MSYS2)
 ```
 
+### Build options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `KAHRIX_WARNINGS_AS_ERRORS` | `ON` | Treat every compiler warning as an error |
+| `KAHRIX_SANITIZE` | `OFF` | Build with AddressSanitizer and UndefinedBehaviorSanitizer (Linux) |
+
+```bash
+cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DKAHRIX_SANITIZE=ON
+cmake --build build-asan
+ctest --test-dir build-asan --output-on-failure
+```
+
+### Static analysis
+
+```bash
+clang-tidy -p build engine/src/solar.cpp engine/src/simulator.cpp engine/tools/kahrix_cli.cpp
+```
+
 ## Project structure
 
 ```
 kahrix/
-├── CMakeLists.txt              # root build: C++ standard, dependencies
+├── CMakeLists.txt              # root build: C++ standard, options, warnings, dependencies
+├── Jenkinsfile                 # CI pipeline
+├── .clang-tidy                 # static analysis rules
 └── engine/                     # the C++ energy engine
     ├── CMakeLists.txt          # engine library, CLI and tests
     ├── include/kahrix/         # public headers
-    │   ├── model.hpp           # Battery, Interval, GridSource, Load, SolarArray
-    │   └── solar.hpp           # solar production
+    │   ├── model.hpp           # Battery, Interval, GridSource, Load, SolarArray, Home, Forecast
+    │   ├── solar.hpp           # solar production
+    │   └── simulator.hpp       # simulate, can_run, best_start
     ├── src/                    # implementation
-    │   └── solar.cpp
+    │   ├── solar.cpp
+    │   └── simulator.cpp
     ├── tests/                  # GoogleTest unit tests
     └── tools/
         └── kahrix_cli.cpp      # command-line demo
@@ -109,6 +189,8 @@ kahrix/
 - **Time windows** include their start and exclude their end (`[06:00, 09:00)`), so back-to-back windows never overlap.
 - **Units are in the names**: `_w` for watts (power), `_wh` for watt-hours (energy), `_min` for minutes. Mixing up power and energy is the most common bug in this kind of code; the names make it visible.
 - **Every member has a default value**, so no object is ever left with uninitialized memory.
+- **The engine is plain data and free functions**, with no dependency on any UI or framework, so the same code runs in the CLI, the tests, and (next) inside the mobile app.
+- **"Can I run it?" compares two simulations**, with and without the appliance, so an appliance is only blamed for power cuts it actually causes.
 
 ## Roadmap
 
@@ -117,8 +199,9 @@ kahrix/
 - [x] Solar production model
 - [x] Day simulation and power-cut forecast
 - [x] *Can I run it?* and best start time
-- [ ] Strict warnings, sanitizers, clang-tidy
-- [ ] Jenkins pipeline in Docker
+- [x] Command-line demo
+- [x] Strict warnings, sanitizers, clang-tidy
+- [x] Jenkins pipeline in Docker, with tested build artifacts
 - [ ] React Native app with the C++ engine as a native module
 - [ ] AI assistant with tool calling
 - [ ] Release on Google Play
