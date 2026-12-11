@@ -33,6 +33,13 @@ pipeline {
                 sh 'ctest --test-dir build-asan --output-on-failure'
             }
         }
+
+        stage('Package') {
+            steps {
+                archiveArtifacts artifacts: 'build/engine/kahrix_cli, build/engine/libkahrix_engine.a, engine/include/kahrix/*.hpp',
+                                 fingerprint: true
+            }
+        }
     }
 
     post {
