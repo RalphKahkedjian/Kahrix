@@ -4,9 +4,9 @@
 
 In Lebanon, a home's electricity comes from a patchwork of sources: a few hours of EDL, a generator subscription with a hard amp limit, and, for many homes, solar panels and a battery. Every evening comes with the same questions: *Will the battery last the night? Can I run the water heater now? When should I do the laundry?*
 
-Kahrix answers them. A C++ engine simulates your home's energy step by step, forecasts when the battery will run out, and tells you when it's safe to run each appliance. A mobile app will show it at a glance, and an AI assistant will let you just ask.
+Kahrix answers them. A C++ engine simulates your home's energy step by step, forecasts when the battery will run out, and tells you when it's safe to run each appliance. A mobile app shows it at a glance, and an AI assistant (in progress) lets you just ask.
 
-> **Status:** the C++ engine and its CI pipeline are complete. The mobile app and AI assistant are next. See the [roadmap](#roadmap).
+> **Status:** the C++ engine, its CI pipeline, an HTTP API and the mobile app are complete. The AI assistant is in progress. See the [roadmap](#roadmap).
 
 ---
 
@@ -58,21 +58,22 @@ The battery runs the house overnight and hits its 20% reserve at 05:30, so the l
 | ⚠️ | Power-cut forecast: *"first power cut at 05:30"* | ✅ Done |
 | ✅ | *"Can I run it?"* check for any appliance | ✅ Done |
 | 🕐 | Earliest safe time to run an appliance | ✅ Done |
-| 📱 | React Native app: battery gauge, power timeline, appliances | ⏳ Planned |
-| 🤖 | AI assistant that answers using the engine's real numbers | ⏳ Planned |
+| 🌐 | HTTP API exposing the engine as JSON | ✅ Done |
+| 📱 | React Native app: battery timeline, power sources, appliance check | ✅ Done |
+| 🤖 | AI assistant that answers using the engine's real numbers | 🔨 In progress |
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    App["📱 React Native app"] -->|native module| Engine["⚙️ C++ engine<br/>(runs on the phone, works offline)"]
+    App["📱 React Native app<br/>(Expo)"] -->|HTTP / JSON| Server["⚙️ C++ engine server<br/>(kahrix_server)"]
     App -->|chat| Agent["🤖 AI agent service<br/>(TypeScript)"]
-    Agent -->|tool calls| Engine
-    Weather["☁️ Open-Meteo"] -->|hourly solar forecast| App
+    Agent -->|tool calls| Server
 ```
 
-- **The engine runs on the phone.** Power cuts often take the internet down with them, which is exactly when you need the app. Forecasts work offline.
-- **The AI never does the maths.** The agent calls the C++ engine for every number and only explains the results, so answers are exact, not guessed.
+- **The C++ engine does all the maths.** `kahrix_server` wraps the engine in a small JSON API (`simulate`, `can_run`, `best_start`). The engine code itself is unchanged and shared with the CLI and the tests.
+- **The app is a thin client.** It sends the home's setup to the server and draws the results, so it runs in Expo Go on a phone or in the browser.
+- **The AI never does the maths.** The agent calls the same API as tools and only explains the results, so its answers are exact, not guessed.
 
 Each simulation step works out the house's load and solar production, takes what it can from the first grid source that's on (EDL before the generator, up to its limit), covers the rest from the battery down to its reserve, and charges the battery from any surplus. Whatever nobody can supply is a power cut.
 
@@ -98,6 +99,7 @@ The `Package` stage only runs when every check above has passed, so every archiv
 | Engine | C++17 · CMake · Ninja · GoogleTest |
 | Quality | clang-tidy · AddressSanitizer · UndefinedBehaviorSanitizer |
 | CI | Jenkins · Docker |
+| API | C++ HTTP server (header-only HTTP + JSON libraries) |
 | Mobile app | React Native · Expo · TypeScript |
 | AI agent | TypeScript · LLM tool calling |
 
@@ -143,6 +145,23 @@ ctest --test-dir build --output-on-failure
 ./build/engine/kahrix_cli.exe    # Windows (MSYS2)
 ```
 
+### Run the app
+
+The app needs the engine server running on your PC, and your phone on the same Wi-Fi.
+
+```bash
+# 1. Start the engine server (from the repo root, after building)
+./build/engine/kahrix_server        # Linux / macOS
+./build/engine/kahrix_server.exe    # Windows (MSYS2)
+
+# 2. Start the app
+cd app
+npm install
+npx expo start
+```
+
+Scan the QR code with Expo Go on your phone, or press `w` to open it in the browser. If the app can't reach the server, check that it listens on `0.0.0.0` and that your firewall allows it on private networks.
+
 ### Build options
 
 | Option | Default | What it does |
@@ -169,6 +188,7 @@ kahrix/
 ├── CMakeLists.txt              # root build: C++ standard, options, warnings, dependencies
 ├── Jenkinsfile                 # CI pipeline
 ├── .clang-tidy                 # static analysis rules
+├── app/                        # React Native app (Expo + TypeScript)
 └── engine/                     # the C++ energy engine
     ├── CMakeLists.txt          # engine library, CLI and tests
     ├── include/kahrix/         # public headers
@@ -180,7 +200,8 @@ kahrix/
     │   └── simulator.cpp
     ├── tests/                  # GoogleTest unit tests
     └── tools/
-        └── kahrix_cli.cpp      # command-line demo
+        ├── kahrix_cli.cpp      # command-line demo
+        └── kahrix_server.cpp   # HTTP API for the app and the agent
 ```
 
 ## Design notes
@@ -189,8 +210,14 @@ kahrix/
 - **Time windows** include their start and exclude their end (`[06:00, 09:00)`), so back-to-back windows never overlap.
 - **Units are in the names**: `_w` for watts (power), `_wh` for watt-hours (energy), `_min` for minutes. Mixing up power and energy is the most common bug in this kind of code; the names make it visible.
 - **Every member has a default value**, so no object is ever left with uninitialized memory.
-- **The engine is plain data and free functions**, with no dependency on any UI or framework, so the same code runs in the CLI, the tests, and (next) inside the mobile app.
+- **The engine is plain data and free functions**, with no dependency on any UI or framework, so the same code runs in the CLI, the tests and the HTTP server.
 - **"Can I run it?" compares two simulations**, with and without the appliance, so an appliance is only blamed for power cuts it actually causes.
+
+## How this was built
+
+- **C++ engine, tests, CMake setup, CI pipeline:** written by hand, step by step, as a learning project for C++, testing and CI.
+- **React Native app and HTTP server:** built with [Claude Code](https://claude.com/claude-code) in VS Code, then reviewed and redesigned.
+- **AI agent:** built by hand, to learn tool calling in depth.
 
 ## Roadmap
 
@@ -202,5 +229,6 @@ kahrix/
 - [x] Command-line demo
 - [x] Strict warnings, sanitizers, clang-tidy
 - [x] Jenkins pipeline in Docker, with tested build artifacts
-- [ ] React Native app with the C++ engine as a native module
+- [x] C++ HTTP API server
+- [x] React Native app (Expo): timeline and appliance check
 - [ ] AI assistant with tool calling
