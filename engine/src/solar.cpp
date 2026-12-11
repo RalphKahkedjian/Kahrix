@@ -22,7 +22,7 @@ namespace kahrix
     }
 
     if (!solar.hourly_factor.empty()) {
-      std::size_t hour = static_cast<std::size_t>(t / 60);
+      auto hour = static_cast<std::size_t>(t / 60);
       if (hour >= solar.hourly_factor.size()) {
         return 0.0;
       }

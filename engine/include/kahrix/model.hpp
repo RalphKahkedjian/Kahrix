@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
 
 namespace kahrix
 {
@@ -23,13 +24,9 @@ namespace kahrix
     double max_w = 0.0;
     std::vector<Interval> on;
     bool available(int t) const {
-      for(const Interval& interval: on) {
-        if (interval.contains(t)) {
-          return true;
-        }
-      }
-
-      return false;
+      return std::any_of(on.begin(), on.end(), [t](const Interval& interval) {
+        return interval.contains(t);
+      });
     }
   };
 
