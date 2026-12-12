@@ -50,19 +50,19 @@ The battery runs the house overnight and hits its 20% reserve at 05:30, so the l
 ## The app
 
 <p align="center">
-  <img src="docs/screenshots/app-today.png" alt="Today screen: battery at 60%, no power cuts expected, running on solar" width="240">
-  <img src="docs/screenshots/app-today-chart.png" alt="Today screen: grid sources and the 24-hour battery chart, colored by power source" width="240">
-  <img src="docs/screenshots/app-appliances-safe.png" alt="Appliances screen: the water heater is safe to run now" width="240">
+  <img src="docs/screenshots/app-today-new.png" alt="Today screen: battery at 60%, no power cuts expected, running on solar" width="240">
+  <img src="docs/screenshots/app-today-chart-new.png" alt="Today screen: grid sources and the 24-hour battery chart, colored by power source" width="240">
+  <img src="docs/screenshots/app-appliances-safe-new.png" alt="Appliances screen: the water heater is safe to run now" width="240">
 </p>
 
 The **Today** screen shows the battery level and the lowest it will reach, whether a power cut is coming, which source powers the house and until when, the current load, and how close EDL and the generator are to their limits. The chart shows the next 24 hours, one bar per 15 minutes, colored by the source powering the house. A **W / A** switch shows power in watts or in amps, since generator subscriptions in Lebanon are sold in amps.
 
 <p align="center">
-  <img src="docs/screenshots/app-ask.png" alt="Ask screen: example questions for the AI agent" width="240">
-  <img src="docs/screenshots/app-ask-chat.png" alt="Ask screen: the agent answers that the water heater is safe to run now, after checking can_run" width="240">
+  <img src="docs/screenshots/app-ask-new.png" alt="Ask screen: example questions for the AI agent" width="240">
+  <img src="docs/screenshots/app-ask-chat-new.png" alt="Ask screen: the agent answers that the water heater is safe to run now, after checking can_run" width="240">
 </p>
 
-The **Appliances** screen answers *"can I run it now?"*. The answer depends on the time of day: at 15:00 the sun covers the water heater, while late in the evening it would drain the battery and cause a power cut overnight, so the app gives the earliest safe start instead. The **Ask** screen is a chat with the AI agent.
+The **Appliances** screen answers *"can I run it now?"*. The answer depends on the time of day: at 15:00 the sun covers the water heater, while late in the evening it would drain the battery and cause a power cut at 03:45, so the app gives the earliest safe start instead (05:30). The **Ask** screen is a chat with the AI agent.
 
 ## Ask the agent
 
