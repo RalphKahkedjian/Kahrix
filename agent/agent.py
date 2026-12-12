@@ -167,9 +167,7 @@ def ask(question: str) -> str:
 
 if __name__ == "__main__":
     for q in [
-        "Can I run the water heater now?",
-        "If not, when is the earliest I can?",
-        "What appliances do I have, in amps?",
+        "Will the battery last the night?"
     ]:
         print(f"\nQ: {q}")
         print(f"A: {ask(q)}")
