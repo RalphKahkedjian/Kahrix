@@ -4,6 +4,15 @@ MINUTES_PER_DAY = 1440
 STEP_MIN = 15
 VOLTS = 220.0  # same as kMainsVoltage in engine/include/kahrix/units.hpp
 
+APPLIANCES = {
+    "water heater":    {"watts": 2000, "duration_min": 60},
+    "washing machine": {"watts": 800,  "duration_min": 90},
+    "air conditioner": {"watts": 1200, "duration_min": 120},
+    "iron":            {"watts": 1200, "duration_min": 30},
+    "kettle":          {"watts": 2200, "duration_min": 15},
+    "microwave":       {"watts": 1000, "duration_min": 15},
+}
+
 
 def every_day(start_hour: int, end_hour: int, days: int = 2) -> list[dict]:
     """A daily window repeated for tomorrow too, in minutes since midnight today."""
