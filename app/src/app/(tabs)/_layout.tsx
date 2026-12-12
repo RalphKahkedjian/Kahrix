@@ -55,6 +55,20 @@ export default function TabLayout() {
             ),
           }}
         />
+        <Tabs.Screen
+          name="ask"
+          options={{
+            title: 'Ask',
+            tabBarHideOnKeyboard: true,
+            tabBarIcon: ({ color, focused }) => (
+              <TabIcon
+                name={focused ? 'chatbubble-ellipses' : 'chatbubble-ellipses-outline'}
+                color={color}
+                focused={focused}
+              />
+            ),
+          }}
+        />
       </Tabs>
     </>
   );
