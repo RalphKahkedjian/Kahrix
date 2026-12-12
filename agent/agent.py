@@ -126,14 +126,30 @@ def best_start(appliance: str) -> dict:
     start = result["start_min"]
     return {"earliest_safe_start": None if start == -1 else fmt(start)}
 
-
 TOOL_FUNCTIONS = [get_forecast, list_appliances, can_run, best_start]
 TOOLS = {f.__name__: f for f in TOOL_FUNCTIONS}
 
-config = types.GenerateContentConfig(
-    tools=TOOL_FUNCTIONS,
-    automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
-)
+SYSTEM_PROMPT = """You are Kahrix, a home energy assistant for a home in Lebanon.
+The home gets power from EDL (a few hours a day), a generator subscription,
+solar panels and a battery.
+
+Rules:
+- Only state numbers, times and facts that came from a tool in this conversation.
+  Never estimate or calculate them yourself.
+- If you need data, call a tool. If a tool returns an error, say so plainly and don't guess.
+- Use 24-hour HH:MM times, and say "tomorrow" for times after midnight.
+- Keep answers short: one to three sentences, unless the user asks for detail.
+- Mention amps when it helps, since generator subscriptions in Lebanon are sold in amps.
+"""
+
+
+def make_config() -> types.GenerateContentConfig:
+    """Settings for each request. Rebuilt every time so the current time stays correct."""
+    return types.GenerateContentConfig(
+        system_instruction=f"{SYSTEM_PROMPT}\nThe current time is {fmt(now_step_min())}.",
+        tools=TOOL_FUNCTIONS,
+        automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+    )
 
 
 def run_tool(name: str, args: dict) -> dict:
@@ -146,28 +162,42 @@ def run_tool(name: str, args: dict) -> dict:
         return {"error": str(e)}
 
 
-def ask(question: str) -> str:
-    contents = [types.Content(role="user", parts=[types.Part(text=question)])]
-    response = client.models.generate_content(model=GEMINI_MODEL, contents=contents, config=config)
+class Conversation:
+    """One chat with the agent. Keeps the full history, so follow-up questions work."""
 
-    while response.function_calls:
-        contents.append(response.candidates[0].content)
-        for call in response.function_calls:
-            args = dict(call.args or {})
-            print(f"  [tool] {call.name}({args})")
-            result = run_tool(call.name, args)
-            contents.append(types.Content(
-                role="user",
-                parts=[types.Part.from_function_response(name=call.name, response=result)],
-            ))
-        response = client.models.generate_content(model=GEMINI_MODEL, contents=contents, config=config)
+    def __init__(self) -> None:
+        self.contents: list[types.Content] = []
+        self.last_tools: list[str] = []
 
-    return response.text
+    def ask(self, question: str) -> str:
+        self.last_tools = []
+        self.contents.append(types.Content(role="user", parts=[types.Part(text=question)]))
+        response = client.models.generate_content(
+            model=GEMINI_MODEL, contents=self.contents, config=make_config())
+
+        while response.function_calls:
+            self.contents.append(response.candidates[0].content)
+            for call in response.function_calls:
+                args = dict(call.args or {})
+                print(f"  [tool] {call.name}({args})")
+                self.last_tools.append(call.name)
+                self.contents.append(types.Content(
+                    role="user",
+                    parts=[types.Part.from_function_response(name=call.name, response=run_tool(call.name, args))],
+                ))
+            response = client.models.generate_content(
+                model=GEMINI_MODEL, contents=self.contents, config=make_config())
+
+        # Keep the final answer in the history too, so the next question can refer to it.
+        self.contents.append(response.candidates[0].content)
+        return response.text
 
 
 if __name__ == "__main__":
-    for q in [
-        "Will the battery last the night?"
-    ]:
-        print(f"\nQ: {q}")
-        print(f"A: {ask(q)}")
+    chat = Conversation()
+    print("Kahrix agent - ask about your power. Press Enter on an empty line to quit.")
+    while True:
+        question = input("\nYou: ").strip()
+        if not question:
+            break
+        print(f"Kahrix: {chat.ask(question)}")
