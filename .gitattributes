@@ -1,2 +1,2 @@
-app/** linguist-vendored
-agent/** linguist-vendored
+app/** linguist-detectable=false
+agent/** linguist-detectable=false
